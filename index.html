@@ -112,6 +112,16 @@ section.group{padding:96px 0 24px}
 .links a{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:2px;transition:color .2s,border-color .2s}
 .links a:hover{color:var(--accent);border-color:var(--accent)}
 
+/* 体验按钮 */
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+.cta a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;border-radius:3px;transition:transform .18s ease,box-shadow .25s ease,border-color .2s,background .2s}
+.cta a.primary{background:var(--accent);color:#fff;padding:15px 30px;font-size:15.5px;font-weight:600;letter-spacing:.02em;box-shadow:0 6px 22px rgba(208,84,60,.18)}
+.cta a.primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(208,84,60,.38);background:#d9654f}
+.cta a.primary b{font-weight:700;font-size:16px}
+.cta a.ghost{border:1px solid rgba(255,255,255,.22);color:#cfcbc4;padding:14px 24px;font-size:14px}
+.cta a.ghost:hover{border-color:var(--accent);color:#fff}
+@media(max-width:600px){.cta a.primary{width:100%;justify-content:center}}
+
 /* method */
 #method{padding:100px 0 40px;border-top:1px solid var(--line2);margin-top:80px}
 .mlist{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}
@@ -204,7 +214,9 @@ html.js .reveal.in{opacity:1;transform:none}
           <div class="cell"><h4>结果</h4><p>25 例评测集（含 5 例阴性对照）：准确率 68%，人工基线 56%；特异度 100%，不冤枉好处方；单例从 60 秒压到 6–7 秒。</p></div>
         </div>
         <div class="result"><b>资料</b><span>入围 CICAS 全国人工智能应用场景创新挑战赛苏州专项赛，通过 HICOOL 2026 初赛；AAAI-27 Workshop 论文初稿完成；Demo 站点仍在运行。</span></div>
-        <div class="links"><a href="https://phzyhuangjian.netlify.app" target="_blank" rel="noopener">↗ 体验 Demo</a></div>
+        <div class="cta">
+          <a class="primary" href="https://phzyhuangjian.netlify.app" target="_blank" rel="noopener"><b>立即体验</b> · 在线 Demo ↗</a>
+        </div>
       </div>
     </article>
 
@@ -230,10 +242,10 @@ html.js .reveal.in{opacity:1;transform:none}
           <div class="cell"><h4>结果</h4><p>知乎黑客松 S3 已发布作品，公网体验地址可用；单次 3–8 秒出完整分布；代码开源于 Gitee，评委无需登录即可读。</p></div>
         </div>
         <div class="result"><b>资料</b><span>产品说明计划书（PDF）、演示视频、开源仓库全部公开。</span></div>
-        <div class="links">
-          <a href="https://huangjian2026-zhijing.ms.show/" target="_blank" rel="noopener">↗ 体验</a>
-          <a href="https://gitee.com/HUANGJIAN06/zhijing" target="_blank" rel="noopener">↗ 开源仓库</a>
-          <a href="https://www.zhihu.com/hackathon/project/30201?activity_code=zhihu_hackathon_2026_p3" target="_blank" rel="noopener">↗ 参赛页</a>
+        <div class="cta">
+          <a class="primary" href="https://huangjian2026-zhijing.ms.show/" target="_blank" rel="noopener"><b>立即体验</b> · 在线 Demo ↗</a>
+          <a class="ghost" href="https://gitee.com/HUANGJIAN06/zhijing" target="_blank" rel="noopener">开源仓库</a>
+          <a class="ghost" href="https://www.zhihu.com/hackathon/project/30201?activity_code=zhihu_hackathon_2026_p3" target="_blank" rel="noopener">参赛页</a>
         </div>
       </div>
     </article>
@@ -271,6 +283,9 @@ html.js .reveal.in{opacity:1;transform:none}
           <div class="cell"><h4>结果</h4><p>免费档 0 元产出 18–19 秒竖屏成片，变动成本 0.02 元/条；全真动版本 19.3 秒；赛题 01 已提交，讲解片 2 分 13 秒。</p></div>
         </div>
         <div class="result"><b>资料</b><span>作品说明文档、真生成证据（含时间戳与参数）、多行业成片样例。</span></div>
+        <div class="cta">
+          <a class="primary" href="demo/xiaodian.html" target="_blank" rel="noopener"><b>立即体验</b> · 网页版 Demo（可断网跑完五步）↗</a>
+        </div>
       </div>
     </article>
   </section>
@@ -332,6 +347,9 @@ html.js .reveal.in{opacity:1;transform:none}
           <div class="cell"><h4>结果</h4><p>已上线运行；FR-01 至 FR-06 全部实现，与 AI 编码代理四轮协作，22/22、26/26 项验收全部通过；430px 移动端适配、aria-live 播报、13 条禁用词约束语气。无服务端、无账号，状态只存在浏览器本地。</p></div>
         </div>
         <div class="result"><b>资料</b><span>单页应用可离线运行，附手动测试清单与需求对照表。</span></div>
+        <div class="cta">
+          <a class="primary" href="demo/onestep.html" target="_blank" rel="noopener"><b>立即体验</b> · 网页 Demo（内置三组示例，不填 Key 也能走完）↗</a>
+        </div>
       </div>
     </article>
   </section>

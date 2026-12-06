@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一步</title>
+<meta name="description" content="把一大坨任务变成屏幕上的这一步">
+<style>
+  :root{
+    --ink:#141414;
+    --sub:#4d4d4d;
+    --muted:#807b6f;
+    --line:#dcd7cd;
+    --bg:#f6f5f1;
+    --card:#ffffff;
+    --accent:#2f5d50;
+    --accent-ink:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:600px;margin:0 auto;min-height:100vh;
+    padding:32px 22px 28px;display:flex;flex-direction:column;
+  }
+  .brand{font-size:17px;letter-spacing:.08em;color:var(--muted);margin-bottom:auto}
+  .brand-lg{font-size:22px;letter-spacing:.12em;color:var(--muted);text-align:center;margin-top:8vh;margin-bottom:26px}
+  .action{
+    font-size:31px;line-height:1.42;font-weight:600;margin:0 0 18px;
+    word-break:break-word;
+  }
+  .time{font-size:18px;color:var(--sub);margin:0 0 8px}
+  .hint{font-size:16px;color:var(--muted);margin:0}
+  .status{
+    font-size:15px;color:#6e6a5f;background:#eceae3;border:1px solid var(--line);
+    border-radius:10px;padding:10px 13px;margin:0 0 18px;
+  }
+  .btns{display:flex;flex-direction:column;gap:12px;margin-top:26px}
+  .btn{
+    -webkit-appearance:none;appearance:none;border:0;cursor:pointer;
+    min-height:58px;border-radius:14px;font-size:19px;font-family:inherit;
+    transition:transform .12s ease,opacity .12s ease;
+  }
+  .btn:active{transform:scale(.985);opacity:.9}
+  .primary{background:var(--accent);color:var(--accent-ink)}
+  .ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+  .quiet{background:transparent;color:var(--muted);font-size:16px;min-height:48px}
+  textarea{
+    width:100%;min-height:180px;padding:16px;border-radius:14px;
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+    font-size:19px;line-height:1.6;font-family:inherit;resize:none;outline:none;
+  }
+  textarea:focus{border-color:var(--accent)}
+  .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .count{font-size:14px;color:var(--muted)}
+  .inline-note{font-size:15px;color:var(--muted);margin-top:10px;min-height:22px}
+  .disclaimer{
+    font-size:13px;line-height:1.6;color:#918c7f;margin-top:auto;padding-top:30px;
+  }
+  .center{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .spacer{flex:1}
+  input[type=text],input[type=password],select{
+    width:100%;min-height:48px;padding:12px 14px;border-radius:12px;
+    border:1.5px solid var(--line);background:var(--card);font-size:17px;
+    font-family:inherit;outline:none;margin-bottom:14px;
+  }
+  label{font-size:15px;color:var(--muted);display:block;margin-bottom:6px}
+  .setting-open{
+    background:none;border:0;color:#95907f;font-size:14px;padding:8px 0;
+    text-align:left;cursor:pointer;font-family:inherit;
+  }
+  .tiny{font-size:13px;color:#918c7f;line-height:1.6}
+  @media (min-width:640px){
+    .action{font-size:34px}
+    .btns{flex-direction:row}
+    .btns .btn{flex:1}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var LS_STATE = "onestep.state.v1";
+  var LS_CFG   = "onestep.cfg.v1";
+  var RECAP_GAP_MS = 5 * 60 * 1000;
+  var MAX_LEN = 500;
+
+  var FORBIDDEN = ["加油","你可以的","你可以","别放弃","坚持","慢慢来","还剩","进度","完成度","打卡","连续天数","专注","番茄"];
+
+  var SYSTEM_PLAN = [
+    "你是「一步」的执行守门人。用户注意力容易被打断，容易被长长的任务清单压垮。",
+    "把用户的一坨描述拆成原子步骤，每步必须满足：单一动作、动词开头、预计 2 到 10 分钟、不需要做任何判断或选择。",
+    "不许出现清单、序号、剩余数量。不许输出鼓励、安慰、评判。",
+    "动作要小到能直接动手。把「写论文」改成「打开 Word，把标题打上」；把「整理材料」改成「把三份 PDF 拖进同一个文件夹」。",
+    "只输出 JSON，不要任何解释文字，格式：{\"steps\":[{\"action\":\"一句话动作\",\"minutes\":5}]}，共 3 到 8 步，minutes 为 1 到 30 的整数。"
+  ].join("\n");
+
+  var SYSTEM_DEGRADE = [
+    "你是「一步」的执行守门人。用户卡在当前这一步，动不了。",
+    "把当前动作切成 2 到 3 个更小的动作，粒度下降到「手先动起来」。",
+    "不许出现鼓励、安慰、评判、方法论解释。",
+    "只输出 JSON，格式：{\"steps\":[{\"action\":\"一句话动作\",\"minutes\":3}]}，minutes 为 1 到 15 的整数。"
+  ].join("\n");
+
+  var DEMOS = [
+    [
+      {action:"打开 Word，把论文的标题和作者信息打上", minutes:5},
+      {action:"把简历文件拖进和论文同一个文件夹", minutes:3},
+      {action:"只填申报表的姓名和日期两栏", minutes:6},
+      {action:"把手机调成静音，放到手够不到的地方", minutes:2}
+    ],
+    [
+      {action:"把要交的三份材料摊在桌面上，只留一份", minutes:3},
+      {action:"打开第一份材料，只读标题和目录", minutes:6},
+      {action:"在纸上写下这份材料缺的那一样东西", minutes:4},
+      {action:"给缺的那一样东西找一份现成的模板", minutes:8}
+    ],
+    [
+      {action:"新建一个空白文档，先只打一行字", minutes:2},
+      {action:"把最容易写的那一段先写完，不回头改", minutes:10},
+      {action:"写完站起来走两分钟，再回来", minutes:2}
+    ]
+  ];
+
+  var S = {
+    page:"idle",       // idle | decomposing | running | paused | recap | finish | settings
+    steps:[], idx:0, degrade:0,
+    pauseReason:"", pausedAt:0,
+    status:"", note:"",
+    demoIndex:0, source:"demo", sessionCalls:0
+  };
+
+  var CFG = {
+    base:"https://dashscope.aliyuncs.com/compatible-mode/v1",
+    key:"",
+    model:"qwen-plus"
+  };
+
+  var app = document.getElementById("app");
+
+  /* ---------- 存储 ---------- */
+
+  function save(){
+    try{ localStorage.setItem(LS_STATE, JSON.stringify(S)); }catch(e){}
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(LS_STATE);
+      if(!raw) return;
+      var o = JSON.parse(raw);
+      if(!o || typeof o !== "object") return;
+      S.page = o.page || "idle";
+      S.steps = Array.isArray(o.steps) ? o.steps : [];
+      S.idx = typeof o.idx === "number" ? o.idx : 0;
+      S.degrade = typeof o.degrade === "number" ? o.degrade : 0;
+      S.pauseReason = o.pauseReason || "";
+      S.pausedAt = o.pausedAt || 0;
+      S.demoIndex = o.demoIndex || 0;
+      S.source = o.source || "demo";
+    }catch(e){}
+  }
+  function loadCfg(){
+    try{
+      var raw = localStorage.getItem(LS_CFG);
+      if(!raw) return;
+      var o = JSON.parse(raw);
+      if(o && o.base) CFG.base = o.base;
+      if(o && typeof o.key === "string") CFG.key = o.key;
+      if(o && o.model) CFG.model = o.model;
+    }catch(e){}
+  }
+  function saveCfg(){
+    try{ localStorage.setItem(LS_CFG, JSON.stringify(CFG)); }catch(e){}
+  }
+
+  /* ---------- 工具 ---------- */
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text != null) n.textContent = text;
+    return n;
+  }
+
+  function endTime(minutes){
+    var d = new Date(Date.now() + Math.max(1, Math.round(minutes)) * 60000);
+    var h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+  }
+
+  function clean(text){
+    var t = String(text || "").replace(/\s+/g, " ").trim();
+    for(var i = 0; i < FORBIDDEN.length; i++){
+      t = t.split(FORBIDDEN[i]).join("");
+    }
+    t = t.replace(/^[0-9]+[.、)]\s*/, "").replace(/^[-*·]\s*/, "");
+    return t.trim();
+  }
+
+  function firstLine(text){
+    var parts = clean(text).split(/[\n。]/);
+    return clean(parts[0] || "");
+  }
+
+  /* ---------- 模型调用 ---------- */
+
+  function requestModel(system, user, timeoutMs){
+    return new Promise(function(resolve, reject){
+      if(!CFG.key){ reject(new Error("no-key")); return; }
+      var ctrl = new AbortController();
+      var timer = setTimeout(function(){ ctrl.abort(); }, timeoutMs || 20000);
+      var body = {
+        model: CFG.model,
+        temperature: 0.3,
+        messages: [
+          {role:"system", content: system},
+          {role:"user", content: user}
+        ]
+      };
+      fetch(CFG.base.replace(/\/+$/, "") + "/chat/completions", {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":"Bearer " + CFG.key
+        },
+        body: JSON.stringify(body),
+        signal: ctrl.signal
+      }).then(function(res){
+        clearTimeout(timer);
+        if(!res.ok){
+          reject(new Error("http-" + res.status));
+          return;
+        }
+        return res.json().then(function(json){
+          var txt = "";
+          try{ txt = json.choices[0].message.content || ""; }catch(e){}
+          resolve(txt);
+        });
+      }).catch(function(err){
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
+
+  function parseSteps(raw){
+    var txt = String(raw || "").replace(/```json|```/g, "").trim();
+    var out = null;
+    try{
+      var json = JSON.parse(txt);
+      if(json && Array.isArray(json.steps)) out = json.steps;
+    }catch(e){
+      var m = txt.match(/\{[\s\S]*\}/);
+      if(m){
+        try{
+          var j2 = JSON.parse(m[0]);
+          if(j2 && Array.isArray(j2.steps)) out = j2.steps;
+        }catch(e2){}
+      }
+    }
+    if(!out || !out.length) return null;
+    var steps = [];
+    for(var i = 0; i < out.length; i++){
+      var it = out[i] || {};
+      var action = firstLine(it.action || it.current_step || "");
+      if(!action) continue;
+      var mins = Number(it.minutes);
+      if(!isFinite(mins) || mins <= 0) mins = 5;
+      mins = Math.min(30, Math.max(1, Math.round(mins)));
+      steps.push({action:action, minutes:mins});
+    }
+    return steps.length ? steps : null;
+  }
+
+  /* ---------- 本地规则拆解（无 key 或断网时，仍按输入内容拆） ---------- */
+
+  /*LOCAL_SPLIT_START*/
+  var LOCAL_RULES = [
+    {test:/PRD|产品需求|需求文档|文档|方案|白皮书/i, make:function(k){ return "新建一个空白文档，把「" + k + "」的标题和目录先打上"; }},
+    {test:/汇报|领导|leader|周会|周报|述职|评审会/i, make:function(k){ return "打开上次汇报的材料，只挑出要讲的三句话"; }},
+    {test:/后端|对接|接口|API|联调|链路/i, make:function(k){ return "把接口清单拉出来，先只确认第一个接口的入参"; }},
+    {test:/约会|女朋友|男朋友|见面|吃饭|电影/i, make:function(k){ return "打开手机，把时间和地点定下来发出去"; }},
+    {test:/论文|文献|投稿|期刊/i, make:function(k){ return "打开 Word，把论文的标题和作者信息打上"; }},
+    {test:/简历|投递|岗位|面试/i, make:function(k){ return "打开简历文件，只改第一段的岗位方向"; }},
+    {test:/邮件|回信|回复/i, make:function(k){ return "打开邮箱，只回最短的那一封"; }},
+    {test:/报销|发票|申报|材料|填表|表格/i, make:function(k){ return "把要交的材料摊到桌面上，只留一张"; }}
+  ];
+
+  function localKeyword(clause){
+    var k = String(clause || "").trim();
+    var prev = "";
+    while(prev !== k){
+      prev = k;
+      k = k.replace(/^(和|跟|与|还有|以及)/, "");
+      k = k.replace(/^[^的]{0,5}的/, "");
+      k = k.replace(/^(我|今天|明天|后天|本周|还得|还要|需要|要|得|去|把|给|做|写|搞|弄|准备|对接|汇报|任务|事情|是)+/g, "");
+    }
+    k = k.replace(/^[，、,。\s]+/, "");
+    return k.slice(0, 16);
+  }
+
+  function localSplit(text){
+    var raw = String(text || "")
+      .replace(/\n/g, "，")
+      .replace(/[;；]/g, "，")
+      .replace(/(和|跟)/g, "，$1");
+    var chunks = raw.split(/[，。、\/]+|然后|还有|另外|接着|以及/g);
+    var clauses = [];
+    for(var i = 0; i < chunks.length; i++){
+      var c = chunks[i].trim();
+      if(c.length < 2) continue;
+      if(/不知道|从哪|怎么|好烦|算了|头疼|头大|不想/.test(c)) continue;
+      clauses.push(c);
+    }
+    if(!clauses.length) return null;
+
+    var steps = [];
+    for(var j = 0; j < clauses.length && j < 6; j++){
+      var clause = clauses[j];
+      var kw = localKeyword(clause) || clause.slice(0, 16);
+      if(kw.length < 2) continue;
+      if(/^(我|我得|我们|还|还要|也|就|先|然后|接着|晚上|白天|早上|下午|明天|今天|时间|东西|事情|任务)/.test(kw) && kw.length <= 4) continue;
+      var matched = null;
+      for(var r = 0; r < LOCAL_RULES.length; r++){
+        if(LOCAL_RULES[r].test.test(clause)){ matched = LOCAL_RULES[r]; break; }
+      }
+      var action = matched ? matched.make(kw)
+                           : "把「" + kw + "」要用的东西先打开，别的都关掉";
+      var mins = Math.min(12, Math.max(2, Math.round(clause.length / 6) + 2));
+      steps.push({action: action, minutes: mins});
+    }
+    return steps.length ? steps : null;
+  }
+  /*LOCAL_SPLIT_END*/
+
+  function localDegrade(step, level){
+    var anchor = clean(step).slice(0, 22);
+    if(level <= 1){
+      return {action:"把「" + anchor + "」要用的东西先打开，别的都关掉", minutes:3};
+    }
+    if(level === 2){
+      return {action:"只做「" + anchor + "」的第一行或第一小段", minutes:4};
+    }
+    return {action:"数到三，手先放到键盘或纸上，做三十秒", minutes:1};
+  }
+
+  /* ---------- 渲染 ---------- */
+
+  function clear(){ app.innerHTML = ""; }
+
+  function disclaimer(){
+    return el("p", "disclaimer", "本产品不是医疗设备，不提供诊断或治疗建议。");
+  }
+
+  function renderIdle(note){
+    clear();
+    var brand = el("div", "brand-lg", "一步");
+    var ta = document.createElement("textarea");
+    ta.setAttribute("maxlength", String(MAX_LEN));
+    ta.setAttribute("placeholder", "把脑子里那堆事一股脑说出来，说乱点也行。");
+    ta.value = note || "";
+
+    var row = el("div", "row");
+    var count = el("span", "count", "0 / " + MAX_LEN);
+    var btn = el("button", "btn primary", "开始");
+    btn.style.minWidth = "132px";
+    btn.onclick = function(){
+      var text = ta.value.trim();
+      if(!text){
+        noteEl.textContent = "随便说，说乱点也行。";
+        ta.focus();
+        return;
+      }
+      submit(text);
+    };
+    row.appendChild(count);
+    row.appendChild(btn);
+
+    var noteEl = el("p", "inline-note", "");
+    ta.oninput = function(){
+      count.textContent = ta.value.length + " / " + MAX_LEN;
+      if(noteEl.textContent) noteEl.textContent = "";
+    };
+
+    var setting = el("button", "setting-open", "设置");
+    setting.onclick = function(){ S.page = "settings"; save(); render(); };
+
+    var spacer = el("div", "spacer");
+
+    app.appendChild(brand);
+    app.appendChild(ta);
+    app.appendChild(row);
+    app.appendChild(noteEl);
+    app.appendChild(spacer);
+    app.appendChild(setting);
+    app.appendChild(disclaimer());
+    ta.focus();
+  }
+
+  function renderDecomposing(){
+    clear();
+    var box = el("div", "center");
+    box.appendChild(el("p", "hint", "正在拆……"));
+    app.appendChild(box);
+  }
+
+  function renderRunning(){
+    clear();
+    var box = el("div", "center");
+
+    if(S.status){
+      box.appendChild(el("p", "status", S.status));
+    }
+
+    var cur = S.steps[S.idx] || {action:"", minutes:5};
+    box.appendChild(el("p", "action", cur.action));
+    box.appendChild(el("p", "time", "大概 " + cur.minutes + " 分钟，" + endTime(cur.minutes) + " 能结束"));
+
+    if(S.degrade >= 3){
+      box.appendChild(el("p", "hint", "这一步可能需要别人帮一把。"));
+    }
+
+    var btns = el("div", "btns");
+    var b1 = el("button", "btn primary", "做完了");
+    var b2 = el("button", "btn ghost", "卡住了");
+    var b3 = el("button", "btn ghost", S.degrade >= 3 ? "再切小一点" : "先停一下");
+    b1.onclick = done;
+    b2.onclick = stuck;
+    b3.onclick = function(){
+      if(S.degrade >= 3){ stuck(); } else { pause(); }
+    };
+    btns.appendChild(b1); btns.appendChild(b2); btns.appendChild(b3);
+    box.appendChild(btns);
+    app.appendChild(box);
+    app.appendChild(disclaimer());
+  }
+
+  function renderFinish(){
+    clear();
+    var box = el("div", "center");
+    box.appendChild(el("p", "action", "这些做完了。"));
+    var btns = el("div", "btns");
+    var b = el("button", "btn primary", "再说一坨新的");
+    b.onclick = function(){
+      S.steps = []; S.idx = 0; S.degrade = 0; S.status = "";
+      S.page = "idle"; save(); render();
+    };
+    btns.appendChild(b);
+    box.appendChild(btns);
+    app.appendChild(box);
+    app.appendChild(disclaimer());
+  }
+
+  function renderPaused(){
+    clear();
+    var box = el("div", "center");
+    box.appendChild(el("p", "action", "记下了。"));
+    box.appendChild(el("p", "hint", "回来告诉我停在哪。"));
+    var btns = el("div", "btns");
+    var b = el("button", "btn ghost", "接着说下一步");
+    b.onclick = function(){ S.page = "running"; save(); render(); };
+    btns.appendChild(b);
+    box.appendChild(btns);
+    app.appendChild(box);
+    app.appendChild(disclaimer());
+  }
+
+  function renderRecap(){
+    clear();
+    var box = el("div", "center");
+    box.appendChild(el("p", "action", "刚才停在哪儿"));
+    var btns = el("div", "btns");
+    var b1 = el("button", "btn primary", "接着做");
+    var b2 = el("button", "btn ghost", "重新开始");
+    b1.onclick = function(){ resume(true); };
+    b2.onclick = function(){ resume(false); };
+    btns.appendChild(b1); btns.appendChild(b2);
+    box.appendChild(btns);
+    app.appendChild(box);
+    app.appendChild(disclaimer());
+  }
+
+  function renderSettings(){
+    clear();
+    app.appendChild(el("div", "brand", "设置"));
+
+    var b1 = el("label", null, "接口地址（OpenAI 兼容）");
+    var i1 = document.createElement("input");
+    i1.type = "text"; i1.value = CFG.base;
+
+    var b2 = el("label", null, "模型");
+    var i2 = document.createElement("input");
+    i2.type = "text"; i2.value = CFG.model;
+
+    var b3 = el("label", null, "API Key（留空则只用内置示例）");
+    var i3 = document.createElement("input");
+    i3.type = "password"; i3.value = CFG.key;
+
+    app.appendChild(b1); app.appendChild(i1);
+    app.appendChild(b2); app.appendChild(i2);
+    app.appendChild(b3); app.appendChild(i3);
+
+    var btns = el("div", "btns");
+    var saveBtn = el("button", "btn primary", "保存");
+    saveBtn.onclick = function(){
+      CFG.base = i1.value.trim() || CFG.base;
+      CFG.model = i2.value.trim() || CFG.model;
+      CFG.key = i3.value.trim();
+      saveCfg();
+      S.page = "idle"; save(); render();
+    };
+    var backBtn = el("button", "btn ghost", "返回");
+    backBtn.onclick = function(){ S.page = "idle"; save(); render(); };
+    btns.appendChild(saveBtn); btns.appendChild(backBtn);
+    app.appendChild(btns);
+
+    app.appendChild(el("p", "tiny", "演示模式：不填 Key 时使用内置的三组示例，主链路一样能走完；填了 Key 则由模型现场拆解。"));
+    app.appendChild(disclaimer());
+  }
+
+  function render(){
+    if(S.page === "decomposing") renderDecomposing();
+    else if(S.page === "running") renderRunning();
+    else if(S.page === "paused") renderPaused();
+    else if(S.page === "recap") renderRecap();
+    else if(S.page === "finish") renderFinish();
+    else if(S.page === "settings") renderSettings();
+    else renderIdle("");
+  }
+
+  /* ---------- 行为 ---------- */
+
+  function nextDemo(offset){
+    var set = DEMOS[(S.demoIndex + offset) % DEMOS.length];
+    return set.slice();
+  }
+
+  function submit(text){
+    S.page = "decomposing"; S.status = ""; S.degrade = 0; S.idx = 0;
+    save(); render();
+
+    var user = "用户说：" + text;
+    requestModel(SYSTEM_PLAN, user, 20000).then(function(raw){
+      var steps = parseSteps(raw);
+      if(!steps) throw new Error("bad-format");
+      S.steps = steps; S.source = "model"; S.status = "";
+      S.idx = 0; S.degrade = 0; S.page = "running";
+      save(); render();
+    }).catch(function(){
+      var steps = localSplit(text) || nextDemo(0);
+      S.steps = steps;
+      S.source = "local";
+      S.idx = 0; S.degrade = 0; S.page = "running";
+      S.status = CFG.key ? "这会儿连不上，先按本地规则拆，一样能走完。" : "";
+      save(); render();
+    });
+  }
+
+  function done(){
+    if(S.idx + 1 < S.steps.length){
+      S.idx += 1; S.degrade = 0; S.status = "";
+      save(); render();
+    } else {
+      S.page = "finish"; save(); render();
+    }
+  }
+
+  function stuck(){
+    var cur = S.steps[S.idx] || {action:"", minutes:5};
+    var level = S.degrade + 1;
+    S.degrade = level;
+    S.status = "";
+
+    if(S.source === "model" && CFG.key){
+      requestModel(SYSTEM_DEGRADE, "当前这一步：" + cur.action, 20000).then(function(raw){
+        var steps = parseSteps(raw);
+        if(!steps) throw new Error("bad-format");
+        S.steps[S.idx] = steps[0];
+        save(); render();
+      }).catch(function(){
+        S.steps[S.idx] = localDegrade(cur.action, level);
+        S.status = "这会儿连不上，先按最小的一步来。";
+        save(); render();
+      });
+      S.page = "running"; save(); render();
+      return;
+    }
+
+    S.steps[S.idx] = localDegrade(cur.action, level);
+    save(); render();
+  }
+
+  function pause(){
+    S.page = "paused";
+    S.pauseReason = "manual";
+    S.pausedAt = Date.now();
+    save(); render();
+  }
+
+  function resume(keepGoing){
+    if(keepGoing){
+      S.page = "running";
+    } else {
+      S.idx = 0; S.degrade = 0; S.status = ""; S.page = "running";
+    }
+    S.pauseReason = ""; S.pausedAt = 0;
+    save(); render();
+  }
+
+  /* ---------- 启动 ---------- */
+
+  loadCfg();
+  load();
+
+  if(S.page === "paused" && S.pausedAt && (Date.now() - S.pausedAt) > RECAP_GAP_MS){
+    S.page = "recap";
+  }
+  if(S.page === "running" && (!S.steps || !S.steps.length)){
+    S.page = "idle";
+  }
+  if(S.page === "decomposing"){
+    S.page = "idle";
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
