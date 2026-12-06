@@ -208,7 +208,7 @@ html.js .reveal.in{opacity:1;transform:none}
           <div class="tags"><span>多智能体</span><span>医学知识库</span><span>RAG</span><span>SSE 流式</span></div>
         </div>
       </div>
-      <div class="media" data-video="assets/video/primecare.mp4" data-poster="assets/img/primecare.jpg">
+      <div class="media" data-video="assets/video/primecare.mp4" data-mirror="https://gh-proxy.com/https://raw.githubusercontent.com/HUANGJIAN06/huangjian06.github.io/main/assets/video/primecare.mp4" data-poster="assets/img/primecare.jpg">
         <img src="assets/img/primecare.jpg" alt="普惠智医 系统界面：患者信息、AI 推理日志与 CDSS 决策报告">
         <button class="play"><i></i>播放 102 秒演示</button>
       </div>
@@ -236,7 +236,7 @@ html.js .reveal.in{opacity:1;transform:none}
           <div class="tags"><span>观点分布</span><span>知乎开放 API</span><span>零第三方依赖</span><span>ModelScope</span></div>
         </div>
       </div>
-      <div class="media" data-video="assets/video/zhijing.mp4" data-poster="assets/img/zhijing.jpg">
+      <div class="media" data-video="assets/video/zhijing.mp4" data-mirror="https://gh-proxy.com/https://raw.githubusercontent.com/HUANGJIAN06/huangjian06.github.io/main/assets/video/zhijing.mp4" data-poster="assets/img/zhijing.jpg">
         <img src="assets/img/zhijing.jpg" alt="知径 输出页：按人群切片展示支持、反对、说不清的比例">
         <button class="play"><i></i>播放 76 秒演示</button>
       </div>
@@ -277,7 +277,7 @@ html.js .reveal.in{opacity:1;transform:none}
           <div class="tags"><span>以图代模</span><span>程序化运镜</span><span>五步流程</span><span>0.02 元/条</span></div>
         </div>
       </div>
-      <div class="media" data-video="assets/video/xiaodian.mp4" data-poster="assets/img/xiaodian.jpg">
+      <div class="media" data-video="assets/video/xiaodian.mp4" data-mirror="https://gh-proxy.com/https://raw.githubusercontent.com/HUANGJIAN06/huangjian06.github.io/main/assets/video/xiaodian.mp4" data-poster="assets/img/xiaodian.jpg">
         <img src="assets/img/xiaodian.jpg" alt="小店导演 出片页：成片预览、五步流程与渲染参数">
         <button class="play"><i></i>播放 2 分 13 秒讲解</button>
       </div>
@@ -316,7 +316,7 @@ html.js .reveal.in{opacity:1;transform:none}
           <div class="tags"><span>ESP32</span><span>400KB 无 PSRAM</span><span>端到端中文语音</span><span>长辈实测</span></div>
         </div>
       </div>
-      <div class="media" data-video="assets/video/anpai.mp4" data-poster="assets/img/anpai.jpg">
+      <div class="media" data-video="assets/video/anpai.mp4" data-mirror="https://gh-proxy.com/https://raw.githubusercontent.com/HUANGJIAN06/huangjian06.github.io/main/assets/video/anpai.mp4" data-poster="assets/img/anpai.jpg">
         <img src="assets/img/anpai.jpg" alt="安牌 迭代与约束：400KB 内存、25 版固件、首页由 4 卡收为 3 卡">
         <button class="play"><i></i>播放 1 分 49 秒真机录屏</button>
       </div>
@@ -341,7 +341,7 @@ html.js .reveal.in{opacity:1;transform:none}
           <div class="tags"><span>单步视图</span><span>卡住降级</span><span>离线可用</span><span>数据不出本地</span></div>
         </div>
       </div>
-      <div class="media" data-video="assets/video/onestep.mp4" data-poster="assets/img/onestep.jpg">
+      <div class="media" data-video="assets/video/onestep.mp4" data-mirror="https://gh-proxy.com/https://raw.githubusercontent.com/HUANGJIAN06/huangjian06.github.io/main/assets/video/onestep.mp4" data-poster="assets/img/onestep.jpg">
         <img src="assets/img/onestep.jpg" alt="一步 演示片：录入页与单步执行页">
         <button class="play"><i></i>播放 14 秒真实操作</button>
       </div>
@@ -429,8 +429,11 @@ document.querySelectorAll('.media').forEach(function(box){
     if(started) return; started = true;
     var v = document.createElement('video');
     v.className = 'layer';
-    v.src = box.dataset.video;
     v.poster = box.dataset.poster;
+    [box.dataset.mirror, box.dataset.video].forEach(function(u){
+      if(!u) return;
+      var s = document.createElement('source'); s.src = u; s.type = 'video/mp4'; v.appendChild(s);
+    });
     v.controls = true; v.playsInline = true; v.preload = 'auto';
     box.appendChild(v);
     box.classList.add('playing');
@@ -446,7 +449,6 @@ document.querySelectorAll('.media').forEach(function(box){
     var pr = v.play(); if(pr && pr.catch) pr.catch(function(){});
   }
   box.addEventListener('click', start, true);
-});
 });
 
 var io = new IntersectionObserver(function(entries){  entries.forEach(function(en){
