@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>黄健 · AI 产品作品集</title>
 <meta name="description" content="黄健，蒙纳士大学人工智能硕士。5 个可运行产品的完整记录：医疗用药决策、知识分歧可视化、小商家视频生产、老人语音终端、单步任务推进。">
@@ -421,38 +422,58 @@ html.js .reveal.in{opacity:1;transform:none}
 
 <script>
 document.querySelectorAll('.media').forEach(function(box){
-  var v = null, started = false;
+  var v = null, started = false, idx = 0, stall = null;
+  function cands(){
+    return [box.dataset.gitee, box.dataset.mirror, box.dataset.video].filter(Boolean);
+  }
   function note(html){
     var t = box.querySelector('.tip');
     if(!t){ t = document.createElement('div'); t.className = 'tip'; box.appendChild(t); }
     t.innerHTML = html;
+  }
+  function clearStall(){ if(stall){ clearTimeout(stall); stall = null; } }
+  function armStall(){
+    clearStall();
+    stall = setTimeout(function(){
+      if(box.classList.contains('live')) return;
+      idx++;
+      if(idx < cands().length){ load(idx); } else { box.classList.remove('wait'); box.classList.add('slow'); }
+    }, 8000);
+  }
+  function load(i){
+    var list = cands();
+    if(i >= list.length){
+      box.classList.remove('live','wait','playing');
+      note('这段视频几条线路都没拉下来。 <a href="' + box.dataset.video + '" download>直接下载这段视频</a>');
+      return;
+    }
+    idx = i;
+    var at = (v && v.currentTime) ? v.currentTime : 0;
+    v.src = list[i];
+    v.load();
+    v.addEventListener('loadedmetadata', function once(){ v.removeEventListener('loadedmetadata', once); if(at > 0) v.currentTime = at; }, false);
+    var pr = v.play(); if(pr && pr.catch) pr.catch(function(){});
+    armStall();
   }
   function build(){
     if(v) return v;
     v = document.createElement('video');
     v.className = 'layer';
     v.poster = (box.dataset.poster || '').replace('assets/img/', 'https://gitee.com/HUANGJIAN06/portfolio-media/raw/master/img/');
+    v.setAttribute('referrerpolicy', 'no-referrer');
     v.controls = true; v.playsInline = true; v.preload = 'auto';
-    [box.dataset.gitee, box.dataset.mirror, box.dataset.video].forEach(function(u){
-      if(!u) return;
-      var src = document.createElement('source'); src.src = u; src.type = 'video/mp4'; v.appendChild(src);
-    });
     box.appendChild(v);
-    v.addEventListener('playing', function(){ box.classList.add('live'); box.classList.remove('wait','slow'); });
-    v.addEventListener('waiting', function(){ if(!box.classList.contains('slow')) box.classList.add('wait'); });
-    v.addEventListener('error', function(){
-      box.classList.remove('live','wait'); box.classList.remove('playing');
-      note('这段视频没拉下来（国内直连 GitHub 常被中断）。 <a href="' + box.dataset.video + '" download>下载这段视频</a>');
-    });
+    v.addEventListener('playing', function(){ box.classList.add('live'); box.classList.remove('wait','slow'); clearStall(); });
+    v.addEventListener('canplay', function(){ if(!box.classList.contains('live')) armStall(); });
+    v.addEventListener('waiting', function(){ if(!box.classList.contains('live')) box.classList.add('wait'); });
+    v.addEventListener('error', function(){ if(started && idx + 1 < cands().length){ load(idx + 1); } });
     return v;
   }
   function play(){
     if(started) return; started = true;
     box.classList.add('playing');
-    var el = build();
-    var pr = el.play(); if(pr && pr.catch) pr.catch(function(){});
+    build(); load(0);
     setTimeout(function(){ if(!box.classList.contains('live')) box.classList.add('wait'); }, 2500);
-    setTimeout(function(){ if(!box.classList.contains('live')) box.classList.add('slow'); }, 12000);
   }
   box.addEventListener('click', play, true);
   box.addEventListener('mouseenter', function(){ build(); });
