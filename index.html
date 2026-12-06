@@ -479,6 +479,14 @@ document.querySelectorAll('.media').forEach(function(box){
   box.addEventListener('mouseenter', function(){ build(); });
 });
 
+window.addEventListener('load', function(){
+  document.querySelectorAll('.media').forEach(function(box){
+    var src = box.dataset.video || '';
+    var small = /onestep\.mp4$/.test(src);
+    if(small){ box.dispatchEvent(new Event('mouseenter')); }
+  });
+});
+
 var io = new IntersectionObserver(function(entries){  entries.forEach(function(en){
     if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
   });
