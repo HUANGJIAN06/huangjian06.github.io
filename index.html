@@ -200,7 +200,7 @@ html.js .reveal.in{opacity:1;transform:none}
           <div class="cell"><h4>怎么做的</h4><p>50 条结构化知识库（相互作用 / 禁忌 / 剂量 / 特殊人群）＋ 多智能体编排：意图解析 → 检索 → 禁忌校验 → 剂量校验 → 汇总；前端 SSE 流式，推理过程一边跑一边看得见。</p></div>
           <div class="cell"><h4>结果</h4><p>25 例评测集（含 5 例阴性对照）：准确率 68%，人工基线 56%；特异度 100%，不冤枉好处方；单例从 60 秒压到 6–7 秒。</p></div>
         </div>
-        <div class="result"><b>资料</b><span>路演 PPT、CICAS 答辩稿、商业计划书齐全；Demo 站点仍在运行。</span></div>
+        <div class="result"><b>资料</b><span>入围 CICAS 全国人工智能应用场景创新挑战赛苏州专项赛，通过 HICOOL 2026 初赛；AAAI-27 Workshop 论文初稿完成；Demo 站点仍在运行。</span></div>
         <div class="links"><a href="https://phzyhuangjian.netlify.app" target="_blank" rel="noopener">↗ 体验 Demo</a></div>
       </div>
     </article>
@@ -294,14 +294,14 @@ html.js .reveal.in{opacity:1;transform:none}
       </div>
       <div class="media" data-video="assets/video/anpai.mp4" data-poster="assets/img/anpai.jpg">
         <img src="assets/img/anpai.jpg" alt="安牌 迭代与约束：400KB 内存、25 版固件、首页由 4 卡收为 3 卡">
-        <button class="play"><i></i>播放 38 秒说明片</button>
+        <button class="play"><i></i>播放 1 分 49 秒真机录屏</button>
       </div>
       <div class="work-body">
         <div class="grid4">
           <div class="cell"><h4>发现的问题</h4><p>独居老人真正每天要解决的就三件事：吃药、天气、联系子女。市面上的老人机把这三件事埋在三级菜单里，还得记按键组合。</p></div>
           <div class="cell"><h4>核心判断</h4><p>老人记不住三键组合，四秒的等待窗口也等不到第二次按键。「按键触发」这条路不成立，必须改成被动触发：开机即播、定时提醒，所有设置由家人代劳。</p></div>
           <div class="cell"><h4>怎么做的</h4><p>Folotoy ESP32 终端，在 400KB 内存、没有 PSRAM 的硬约束下做端到端中文语音；固件迭代 25 版，从 v3 到 v7 一版版烧到真机上试；首页从 4 张卡砍到 3 张。</p></div>
-          <div class="cell"><h4>结果</h4><p>长辈实际用过之后，最初的按键交互被推翻；语音链路可用，固件与源码、烧录说明一并交付。</p></div>
+          <div class="cell"><h4>结果</h4><p>长辈真机实测推翻了原按键方案，沉淀出「老龄终端不依赖用户记忆规则、复杂设置由家人代管」；端到端语音链路跑通，v3 到 v7 逐版烧机验证，固件与源码一并交付。</p></div>
         </div>
         <div class="result"><b>资料</b><span>v3–v7 固件、源码包、烧录与使用说明、交互验证结论。</span></div>
       </div>
@@ -312,21 +312,21 @@ html.js .reveal.in{opacity:1;transform:none}
         <div class="work-head">
           <div>
             <h3>一步<em>OneStep</em></h3>
-            <p class="sub">把一大坨任务变成屏幕上的这一步 · 2026 Qoder 高校创造力大赛</p>
+            <p class="sub">把一大坨任务变成屏幕上的这一步 · 已上线 · 2026 Qoder 高校创造力大赛</p>
           </div>
           <div class="tags"><span>单步视图</span><span>卡住降级</span><span>离线可用</span><span>数据不出本地</span></div>
         </div>
       </div>
       <div class="media" data-video="assets/video/onestep.mp4" data-poster="assets/img/onestep.jpg">
         <img src="assets/img/onestep.jpg" alt="一步 演示片：录入页与单步执行页">
-        <button class="play"><i></i>播放 38 秒演示</button>
+        <button class="play"><i></i>播放 14 秒真实操作</button>
       </div>
       <div class="work-body">
         <div class="grid4">
           <div class="cell"><h4>发现的问题</h4><p>面对二十项的大任务，人会直接卡住不动。待办清单本身也是压力源：看得越全，越不知道先动哪个。</p></div>
           <div class="cell"><h4>核心判断</h4><p>不展示清单、不展示进度、不展示剩余数量。屏幕上只留「这一步」，做完才出现下一步。人被压住的时候，需要的是变窄，不是变全。</p></div>
           <div class="cell"><h4>怎么做的</h4><p>一键拆解后只渲染第一个动作，其余步骤存在本地不展示；暂停记录原因并在 5 分钟后回捕；把「还要 40 分钟」换算成「21:40 能结束」；卡住就切成更小的一步，连续降级 3 次提示去找人帮忙；请求超时 20 秒不白屏，内置离线示例。</p></div>
-          <div class="cell"><h4>结果</h4><p>FR-01 至 FR-06 全部实现，两轮验收 22/22、26/26 通过；无服务端、无账号，所有状态只存在浏览器本地。</p></div>
+          <div class="cell"><h4>结果</h4><p>已上线运行；FR-01 至 FR-06 全部实现，与 AI 编码代理四轮协作，22/22、26/26 项验收全部通过；430px 移动端适配、aria-live 播报、13 条禁用词约束语气。无服务端、无账号，状态只存在浏览器本地。</p></div>
         </div>
         <div class="result"><b>资料</b><span>单页应用可离线运行，附手动测试清单与需求对照表。</span></div>
       </div>
@@ -355,18 +355,24 @@ html.js .reveal.in{opacity:1;transform:none}
     <div class="about-grid">
       <div class="reveal">
         <h2>关于我</h2>
-        <p>我是黄健，蒙纳士大学人工智能硕士，本科是播音与主持艺术。文科转码，做的事一直是同一件：把一件复杂的事说清楚，再把它做成能用的东西。</p>
-        <p>这五个产品不是课程作业：有真实的用户约束（基层医生、独居老人、单店商家），有可核验的评测（25 例评测集、两轮验收 22/22 与 26/26），也有被真实使用推翻后改掉的设计。</p>
-        <p>求职方向：AI 产品经理 / AI Agent 产品。想做的产品，是那种「用户不需要先学会它」的产品。</p>
+        <p>我是黄健，蒙纳士大学（QS 31）人工智能硕士在读，2026.02–2028.02；另有一个欧洲开放大学 MBA，本科是西安交通大学城市学院播音与主持艺术。文科转码，做的事一直是同一件：把一件复杂的事说清楚，再把它做成能用的东西。</p>
+        <p>这五个产品不是课程作业：有真实的用户约束（基层医生、独居老人、单店商家），有可核验的评测（25 例评测集、两轮验收 22/22 与 26/26、四轮 AI 编码协作验收），也有被真实使用推翻后改掉的设计。</p>
+        <p>求职方向：AI 产品经理实习（大模型应用 / Agent）。想做的产品，是那种「用户不需要先学会它」的产品。</p>
       </div>
       <div class="mini reveal">
         <dl>
           <dt>学历</dt>
-          <dd>蒙纳士大学 · 人工智能硕士（在读）<br>西安交通大学城市学院 · 播音与主持艺术</dd>
+          <dd>蒙纳士大学 · 人工智能硕士 2026.02–2028.02（预计）<br>欧洲开放大学 · 工商管理硕士 MBA 2024–2025<br>西安交通大学城市学院 · 播音与主持艺术 2019–2023</dd>
+          <dt>工作</dt>
+          <dd>特斯拉 · 校园大使 2026.02–06（小红书 1,700 粉；单月 250 份内推，当月全国第一）<br>延安健而有为文化传媒 · 新媒体运营 2023.03–2024.05（累计播放 900 万+）</dd>
           <dt>发表</dt>
-          <dd>《筑牢 AI 产业底座 弘扬留学报国传统》<br>《神州学人》2026 年 10 月刊</dd>
+          <dd>《当"留学报国"有了算力底座》<br>《神州学人》2026 年第 10 期 · 独立作者</dd>
           <dt>赛事</dt>
           <dd>2026 知乎黑客松 S3 · 已发布<br>字节跳动「新生意创造者」AI 挑战赛 · 赛题 01<br>2026 Qoder 高校创造力大赛 · 一步<br>DIAC 设计智造大奖 · 普惠智医</dd>
+          <dt>训练 / 荣誉</dt>
+          <dd>北大研究生院 群体智能与大模型暑校（2026.07）<br>中科院计算所 智能算法安全暑校（2025.07）<br>MindSpore SPONGE 暑校 · 优秀结业证书<br>入选长沙市委组织部「全国高校学子长沙行」（1500+ 人选 80）</dd>
+          <dt>证书</dt>
+          <dd>Oracle AI Vector Search Certified Professional<br>信息处理技术员</dd>
           <dt>联系</dt>
           <dd><a href="mailto:18809117558@163.com">18809117558@163.com</a><br><a href="https://gitee.com/HUANGJIAN06" target="_blank" rel="noopener">gitee.com/HUANGJIAN06</a></dd>
         </dl>
