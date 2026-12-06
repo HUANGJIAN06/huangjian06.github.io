@@ -422,7 +422,7 @@ html.js .reveal.in{opacity:1;transform:none}
 
 <script>
 document.querySelectorAll('.media').forEach(function(box){
-  var v = null, started = false, idx = 0, stall = null;
+  var v = null, started = false, idx = 0, stall = null, midStall = null;
   function cands(){
     return [box.dataset.gitee, box.dataset.mirror, box.dataset.video].filter(Boolean);
   }
@@ -465,7 +465,13 @@ document.querySelectorAll('.media').forEach(function(box){
     box.appendChild(v);
     v.addEventListener('playing', function(){ box.classList.add('live'); box.classList.remove('wait','slow'); clearStall(); });
     v.addEventListener('canplay', function(){ if(!box.classList.contains('live')) armStall(); });
-    v.addEventListener('waiting', function(){ if(!box.classList.contains('live')) box.classList.add('wait'); });
+    v.addEventListener('waiting', function(){
+      if(!box.classList.contains('live')){ box.classList.add('wait'); return; }
+      clearTimeout(midStall);
+      midStall = setTimeout(function(){ if(idx + 1 < cands().length){ box.classList.add('wait'); load(idx + 1); } }, 7000);
+    });
+    v.addEventListener('playing', function(){ clearTimeout(midStall); });
+    v.addEventListener('timeupdate', function(){ clearTimeout(midStall); });
     v.addEventListener('error', function(){ if(started && idx + 1 < cands().length){ load(idx + 1); } });
     return v;
   }
